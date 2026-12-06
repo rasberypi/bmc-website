@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Header offset for anchor links is handled with scroll-margin-top on each
+       section (below), not scroll-padding here — using both would double the gap. */
+  }
+
+  body {
+    @apply bg-white font-sans text-navy-700 antialiased;
+    overflow-x: clip;
+  }
+
+  html {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy-900;
+  }
+
+  /* Every section reachable from a #link stops just below the fixed header
+     (top bar 36px + navbar 72px = 108px; 7rem = 112px leaves a 4px breathing gap). */
+  section[id] {
+    scroll-margin-top: 7rem;
+  }
+
+  ::selection {
+    @apply bg-teal-200 text-navy-900;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-teal-400 ring-offset-2;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reusable components                                                 */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .section {
+    @apply py-20 md:py-28;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-teal-700;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-teal-500 text-white shadow-glow hover:-translate-y-0.5 hover:bg-teal-600;
+  }
+
+  .btn-accent {
+    @apply btn bg-coral-400 text-white hover:-translate-y-0.5 hover:bg-coral-500 hover:shadow-lift;
+  }
+
+  .btn-ghost {
+    @apply btn border border-white/25 text-white hover:border-white/60 hover:bg-white/10;
+  }
+
+  .card {
+    @apply rounded-3xl border border-navy-100/70 bg-white shadow-card transition-all duration-300;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-navy-300 transition focus:border-teal-400 focus:outline-none focus:ring-4 focus:ring-teal-100;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-teal-300 via-teal-200 to-coral-200 bg-clip-text text-transparent;
+  }
+}
+
+/* Subtle dotted grid used as a decorative background */
+.bg-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-dots-dark {
+  background-image: radial-gradient(rgba(16, 34, 63, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Marquee keyframes — used by the client-logo strip (`animate-logos`  */
+/* in tailwind.config.ts). The track holds its items twice; sliding it */
+/* left by exactly 50% and restarting makes the loop seamless.         */
+/* ------------------------------------------------------------------ */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
