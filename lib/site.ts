@@ -3,11 +3,13 @@
  * Change the brand name, contact details and URLs here — every component reads from this file.
  */
 export const site = {
-  name: "Vantorra Digital",
-  shortName: "Vantorra",
+  name: "BMC Digital",
+  shortName: "BMC Digital",
+  /** Brand domain, shown in titles so it is prominent in search results. */
+  domain: "BMCDigitalService.com",
   tagline: "Growth marketing & web engineering",
   description:
-    "Vantorra Digital is a full-service growth agency offering SEO, paid ads, social media, web development and design — built around measurable results for ambitious businesses.",
+    "Grow faster with data-driven marketing. BMC Digital is a full-service digital marketing agency helping US businesses scale with expert SEO, paid ads, and custom web development.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   /** Registered business entity (shown in the footer, contact section and copyright). */
   legal: {
@@ -41,5 +43,6 @@ export const navLinks = [
   { label: "Locations", href: "#service-areas" },
   { label: "About", href: "#about" },
   { label: "FAQ", href: "#faq" },
+  { label: "Refund Policy", href: "/refund-policy" },
   { label: "Contact", href: "#contact" },
 ] as const;

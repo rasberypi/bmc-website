@@ -100,87 +100,171 @@ export type ServiceAccent = "cyan" | "blue" | "fuchsia" | "orange" | "indigo" | 
 export type Service = {
   icon: LucideIcon;
   title: string;
+  /** Short name used in the navbar mega menu. */
+  menuTitle: string;
+  /** URL-safe id, e.g. used by the mega menu to open this service's details. */
+  slug: string;
   accent: ServiceAccent;
   /** 1–2 lines: the cards are compact. */
   description: string;
-  /** 3 short feature tags. */
+  /** 3–4 sub-services listed beside the service in the navbar mega menu. */
+  subServices: string[];
+  /** 5 key features: shown on the card and in the modal. */
   items: string[];
-  /** Full paragraph shown in the modal when the card is clicked. */
+  /** Full 3–4 sentence paragraph shown in the modal when the card is clicked. */
   details: string;
 };
+
+/**
+ * Window event the navbar mega menu fires to open a service's detail modal.
+ * `detail` is the service's slug. DetailedServices listens for it.
+ */
+export const OPEN_SERVICE_EVENT = "bmc:open-service";
 
 export const services: Service[] = [
   {
     icon: Search,
     title: "SEO Services",
+    menuTitle: "SEO",
+    slug: "seo",
     accent: "cyan",
     description: "Climb the rankings and turn organic search into a compounding revenue stream.",
-    items: ["Technical audits", "Local & map-pack SEO", "Content & links"],
+    subServices: ["Local SEO", "Technical SEO", "On-Page SEO", "Link Building"],
+    items: [
+      "In-depth technical SEO audits",
+      "Local SEO & Google Business Profile",
+      "Keyword research & on-page optimization",
+      "Authoritative, white-hat link building",
+      "Monthly ranking & traffic reporting",
+    ],
     details:
-      "Dominate search engine rankings and turn organic traffic into a reliable, compounding revenue stream. Our SEO experts don't just chase keywords; we build comprehensive strategies that include deep technical site audits, authoritative link building, and local search optimization. We ensure your business is seen by high-intent buyers exactly when they are searching for your services, significantly lowering your overall customer acquisition costs.",
+      "Dominate Google and turn organic search into a reliable, compounding source of revenue for your US business. Our SEO specialists start with a full technical audit, then build a strategy around the keywords your highest-intent buyers actually search for in your city, state or nationwide market. We combine on-page optimization, Google Business Profile management and authoritative link building to lift you into the map pack and the top organic results. Every month you get clear reporting on rankings, traffic and leads, so you can see exactly how SEO is lowering your customer acquisition cost.",
   },
   {
     icon: Code,
     title: "Web Development",
+    menuTitle: "Web Development",
+    slug: "web-development",
     accent: "blue",
     description: "Lightning-fast, responsive websites built to rank well and convert.",
-    items: ["Business websites", "Landing pages", "Core Web Vitals"],
+    subServices: ["Business Websites", "Landing Pages", "WordPress & CMS", "Website Redesign"],
+    items: [
+      "Custom, mobile-first business websites",
+      "High-converting landing pages",
+      "Core Web Vitals & speed optimization",
+      "SEO-ready site structure from day one",
+      "ADA-friendly, accessible design",
+    ],
     details:
-      "Your website is the digital headquarters of your business. We engineer lightning-fast, fully responsive, and conversion-optimized websites using modern frameworks like Next.js and React. We focus heavily on Core Web Vitals and user experience, ensuring your site not only looks stunning but also ranks higher on Google and seamlessly guides visitors toward making a purchase or inquiry.",
+      "Your website is the digital headquarters of your business, and for most American customers it is the first impression you make. We design and engineer lightning-fast, fully responsive websites with modern frameworks like Next.js and React, or on an easy-to-edit CMS if your team wants to manage content in-house. Every build is optimized for Core Web Vitals, accessibility and search from day one, so it ranks well and works for every visitor. Most importantly, we structure each page to guide visitors toward a call, a booking or a purchase, turning traffic into measurable revenue.",
   },
   {
     icon: Share2,
     title: "Social Media Marketing",
+    menuTitle: "Social Media Marketing",
+    slug: "social-media-marketing",
     accent: "fuchsia",
     description: "Scroll-stopping content that grows a loyal, engaged community.",
-    items: ["Content calendars", "Community management", "Influencer partnerships"],
+    subServices: ["Content Creation", "Community Management", "Influencer Marketing", "Social Strategy"],
+    items: [
+      "Platform-specific social strategy",
+      "Monthly content calendars & creation",
+      "Short-form video for Reels & TikTok",
+      "Community management & engagement",
+      "Influencer & creator partnerships",
+    ],
     details:
-      "Build a loyal, engaged community around your brand. We craft compelling narratives and scroll-stopping content that positions your business as an industry leader. From strategic content calendars and active community management to influencer partnerships, we turn passive followers into active brand advocates who drive word-of-mouth growth and direct sales.",
+      "Build a loyal, engaged community around your brand on the platforms your US customers use every day, from Instagram and Facebook to TikTok and LinkedIn. We craft a platform-specific strategy, then produce scroll-stopping posts and short-form video that position your business as the trusted name in your industry. Our team manages your community daily, responding to comments and messages so no lead goes cold. With influencer partnerships and clear monthly reporting, we turn passive followers into brand advocates who drive referrals and direct sales.",
   },
   {
     icon: Megaphone,
     title: "Paid Advertising",
+    menuTitle: "Paid Advertising",
+    slug: "paid-advertising",
     accent: "orange",
     description: "Data-led Google, Meta and TikTok campaigns, optimized daily for ROAS.",
-    items: ["Google & Microsoft Ads", "Meta & TikTok", "Retargeting funnels"],
+    subServices: ["Google Ads", "Meta Ads", "TikTok Ads", "Retargeting"],
+    items: [
+      "Google Search, Shopping & Performance Max",
+      "Meta (Facebook & Instagram) campaigns",
+      "TikTok & YouTube video ads",
+      "Retargeting & full-funnel strategy",
+      "Conversion tracking & A/B testing",
+    ],
     details:
-      "Stop wasting budget on ads that don't convert. Our data-led campaigns across Google, Meta, and TikTok are meticulously optimized daily to lower your cost per acquisition. We build high-converting funnels, utilize advanced retargeting strategies, and constantly A/B test creatives to ensure maximum return on ad spend (ROAS) for every dollar you invest.",
+      "Stop wasting budget on ads that don't convert. We plan, launch and manage data-led campaigns across Google, Microsoft, Meta, TikTok and YouTube, targeting the exact US audiences, regions and buying stages that matter to your business. Every account is set up with accurate conversion tracking, so decisions are based on real leads and sales rather than clicks. We optimize bids, audiences and creatives continuously and A/B test relentlessly, so your return on ad spend keeps improving month after month.",
   },
   {
     icon: Layers,
     title: "Full-Stack Development",
+    menuTitle: "Full-Stack Development",
+    slug: "full-stack-development",
     accent: "indigo",
     description: "Scalable web apps, portals and integrations that streamline operations.",
-    items: ["Custom web apps", "API & CRM integrations", "E-commerce platforms"],
+    subServices: ["Custom Web Apps", "API & CRM Integrations", "E-commerce Platforms", "Client Portals"],
+    items: [
+      "Custom web applications & dashboards",
+      "API, CRM & payment integrations",
+      "Scalable e-commerce platforms",
+      "Secure client & employee portals",
+      "Cloud hosting, maintenance & support",
+    ],
     details:
-      "Custom software solutions built to scale with your business. We develop robust web applications, seamless API integrations, and enterprise-grade portals that streamline your operations and enhance user experience. Whether you need a custom CRM or a complex e-commerce platform, our full-stack team delivers secure, maintainable code that grows with your company.",
+      "Off-the-shelf software rarely fits the way a growing business actually works. Our full-stack team builds custom web applications, client portals and internal tools that automate manual work and give you real-time visibility into your operations. We connect your systems through secure APIs, integrating CRMs, payment gateways and accounting tools that US businesses rely on, such as Salesforce, HubSpot, Stripe and QuickBooks. Every project ships with clean, maintainable code, cloud hosting and ongoing support, so your platform scales smoothly as your company grows.",
   },
   {
     icon: PenTool,
     title: "Graphic Design",
+    menuTitle: "Graphic Design",
+    slug: "graphic-design",
     accent: "rose",
     description: "Brand identities and creatives that communicate your value instantly.",
-    items: ["Logo & brand identity", "Ad & social creatives", "Print & pitch decks"],
+    subServices: ["Logo & Branding", "Ad Creatives", "Social Media Graphics", "Print & Pitch Decks"],
+    items: [
+      "Logo design & complete brand identity",
+      "Brand guidelines & style systems",
+      "Ad creatives for Google & Meta",
+      "Social media graphics & templates",
+      "Print collateral & pitch decks",
+    ],
     details:
-      "Make an unforgettable first impression. Our creative team designs stunning visual identities, compelling ad creatives, and professional pitch collateral that instantly communicate your brand's value and authority. We combine aesthetics with psychology to create designs that don't just look beautiful, but actively persuade your target audience to take action.",
+      "Make an unforgettable first impression in a crowded American market. Our creative team designs distinctive logos and complete brand identities, backed by clear guidelines that keep every touchpoint consistent. We produce ad creatives, social graphics, print collateral and investor-ready pitch decks that instantly communicate your value and authority. By combining strong aesthetics with proven persuasion principles, our designs don't just look beautiful, they move your audience to take action.",
   },
   {
     icon: Mail,
     title: "Email Marketing & Automation",
+    menuTitle: "Email Marketing",
+    slug: "email-marketing",
     accent: "amber",
     description: "Personalized, automated flows that nurture leads and drive repeat sales.",
-    items: ["Welcome & nurture flows", "Newsletters", "Cart recovery"],
+    subServices: ["Automation Flows", "Newsletters", "Cart Recovery", "List Growth"],
+    items: [
+      "Welcome & lead-nurture sequences",
+      "Abandoned cart & browse recovery",
+      "Branded newsletters & campaigns",
+      "Audience segmentation & personalization",
+      "Deliverability & CAN-SPAM compliance",
+    ],
     details:
-      "Nurture leads and turn them into loyal customers with hyper-personalized email sequences. We build automated flows that engage your audience, recover abandoned carts, and drive repeat sales on autopilot. From welcome sequences to re-engagement campaigns, we ensure your brand stays top-of-mind and your subscribers stay excited to open your emails.",
+      "Email remains one of the highest-ROI channels available to US businesses, and we help you make the most of it. We build automated welcome, nurture and abandoned-cart flows that engage every subscriber at the right moment and drive repeat sales on autopilot. Your list is segmented by behavior and interests, so each message feels personal rather than generic. We also manage deliverability and CAN-SPAM compliance, so your emails land in the inbox and your brand stays top-of-mind.",
   },
   {
     icon: FileText,
     title: "Content Writing & Copywriting",
+    menuTitle: "Content Writing",
+    slug: "content-writing",
     accent: "emerald",
     description: "SEO-optimized copy that builds authority and compels action.",
-    items: ["Blogs & articles", "Landing page copy", "Long-form whitepapers"],
+    subServices: ["Blog Writing", "Website Copy", "Landing Page Copy", "Whitepapers"],
+    items: [
+      "SEO-optimized blogs & articles",
+      "Website & landing page copywriting",
+      "Ad, email & social media copy",
+      "Long-form whitepapers & case studies",
+      "Brand voice & messaging guidelines",
+    ],
     details:
-      "Words sell. Our expert copywriters craft compelling, SEO-optimized content that speaks directly to your ideal customer's pain points. Whether it's high-converting landing page copy, in-depth technical whitepapers, or engaging blog posts, we establish your authority in the industry and compel readers to take immediate action.",
+      "Words sell, and the right words build trust before a prospect ever picks up the phone. Our copywriters write for American audiences, crafting SEO-optimized blogs, website copy and landing pages that speak directly to your ideal customer's pain points and goals. We also write ad, email and social copy, plus in-depth whitepapers and case studies that establish your authority in your industry. Every piece follows a consistent brand voice and is written to rank on Google and compel readers to take the next step.",
   },
 ];
 

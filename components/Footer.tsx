@@ -323,6 +323,11 @@ export default function Footer() {
                     Terms of Service
                   </Link>
                 </li>
+                <li>
+                  <Link href="/refund-policy" className={LINK}>
+                    Refund Policy
+                  </Link>
+                </li>
               </ul>
             </div>
 

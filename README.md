@@ -1,8 +1,8 @@
-# Vantorra Digital — Agency Website
+# BMC Digital — Agency Website
 
 A single-page marketing site for a digital marketing agency, built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS** and **Framer Motion**.
 
-> "Vantorra Digital" and all copy, reviews, logos, statistics and contact details are **placeholders**. Replace them before going live.
+> All copy, reviews, logos, statistics and contact details are **placeholders**. Replace them before going live.
 
 ---
 

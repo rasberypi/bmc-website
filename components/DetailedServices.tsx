@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { services, type Service, type ServiceAccent } from "@/lib/data";
+import { OPEN_SERVICE_EVENT, services, type Service, type ServiceAccent } from "@/lib/data";
 import LoopingHeadline, { type HeadlineWord } from "./ui/LoopingHeadline";
 import ServiceModal from "./ServiceModal";
 
@@ -135,6 +135,19 @@ export default function DetailedServices() {
   const closeModal = useCallback(() => {
     setSelectedService(null);
     openerRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // The navbar mega menu asks for a service by slug: open its modal 
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      const service = services.find((s) => s.slug === slug);
+      if (!service) return;
+      openerRef.current = null;
+      setSelectedService(service);
+    };
+    window.addEventListener(OPEN_SERVICE_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SERVICE_EVENT, onOpen);
   }, []);
 
   return (
