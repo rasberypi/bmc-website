@@ -43,6 +43,5 @@ export const navLinks = [
   { label: "Locations", href: "#service-areas" },
   { label: "About", href: "#about" },
   { label: "FAQ", href: "#faq" },
-  { label: "Refund Policy", href: "/refund-policy" },
   { label: "Contact", href: "#contact" },
 ] as const;
