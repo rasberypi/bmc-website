@@ -73,6 +73,8 @@ const config: Config = {
       animation: {
         // Client-logo strip (uses the `marquee` keyframes defined in globals.css)
         logos: "marquee 36s linear infinite",
+        // Top-bar phrase ticker (same `marquee` keyframes)
+        ticker: "marquee 40s linear infinite",
         "ping-slow": "ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite",
       },
     },
