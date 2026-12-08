@@ -48,6 +48,20 @@ function wordLoop(index: number, wordCount: number) {
 }
 
 /**
+ * Splits `[filter:…]` glow classes out of a word's classes. A CSS filter on the same element as
+ * `bg-clip-text text-transparent`, inside an animated (transformed, fading) parent, makes Chrome
+ * and Safari paint the gradient text fully transparent, so the word disappears. So the glow goes
+ * on the animated wrapper, and the inner span keeps only the gradient.
+ */
+function splitGlow(className: string) {
+  const tokens = className.split(/\s+/).filter(Boolean);
+  return {
+    glow: tokens.filter((t) => t.startsWith("[filter:")).join(" "),
+    style: tokens.filter((t) => !t.startsWith("[filter:")).join(" "),
+  };
+}
+
+/**
  * Heading that builds word by word, holds for 4s, fades out and loops — used by the Hero h1 and
  * the "growth partner" h2. The loop starts when the heading first scrolls into view (straight
  * away for the hero), so visitors never arrive mid-cycle. Words are inline-blocks spaced by a
@@ -71,19 +85,22 @@ export default function LoopingHeadline({
 
   return (
     <Tag ref={ref} aria-label={label} className={className}>
-      {words.map((word, i) => (
-        <motion.span
-          key={`${word.text}-${i}`}
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          animate={reduceMotion || !inView ? undefined : wordLoop(i, words.length)}
-          aria-hidden="true"
-          className={`inline-block whitespace-nowrap will-change-transform ${i < words.length - 1 ? "mr-[0.25em]" : ""}`}
-        >
-          {/* Style + glow on an inner span; pb-1 keeps descenders (y, g, p) from being clipped by a gradient */}
-          <span className={`inline-block pb-1 ${word.className}`}>{word.text}</span>
-          {word.after}
-        </motion.span>
-      ))}
+      {words.map((word, i) => {
+        const { glow, style } = splitGlow(word.className);
+        return (
+          <motion.span
+            key={`${word.text}-${i}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={reduceMotion || !inView ? undefined : wordLoop(i, words.length)}
+            aria-hidden="true"
+            className={`inline-block whitespace-nowrap ${glow} ${i < words.length - 1 ? "mr-[0.25em]" : ""}`}
+          >
+            {/* Gradient/colour on the inner span; pb-1 keeps descenders (y, g, p) from being clipped by a gradient */}
+            <span className={`inline-block pb-1 ${style}`}>{word.text}</span>
+            {word.after}
+          </motion.span>
+        );
+      })}
     </Tag>
   );
 }
