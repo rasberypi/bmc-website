@@ -1,6 +1,6 @@
 /**
  * Shared validation for the consultation form.
- * Used on the client (instant feedback) and in the API route (never trust the client).
+ * Used on the client for instant feedback before the form is sent to Netlify Forms.
  */
 export type ConsultationData = {
   firstName: string;

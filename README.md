@@ -23,7 +23,7 @@ npm run build
 npm start
 ```
 
-Deploy to Vercel, Netlify, or any Node host. On Vercel you just import the repo, and no configuration is needed.
+Deploy to Netlify: import the repo and Netlify detects Next.js automatically. The contact form uses Netlify Forms, so it only works on Netlify.
 
 ---
 
@@ -35,7 +35,6 @@ app/
   page.tsx                 Home page: sections in order + JSON-LD structured data
   globals.css              Tailwind layers, reusable classes (.btn-*, .card, .input …)
   opengraph-image.tsx      Auto-generated 1200×630 social share image
-  api/contact/route.ts       Default form backend (server-side validation)
 components/
   Navbar.tsx               Sticky header, transparent → solid on scroll, mobile menu
   Hero.tsx                 Headline, CTAs, stats line, floating-blob background, animated dashboard card
@@ -54,7 +53,7 @@ components/
 lib/
   site.ts                  Brand name, contact details, social URLs, nav links
   data.ts                  All section content (services, FAQ, stats, testimonials …)
-  validation.ts            Form validation shared by client and API route
+  validation.ts            Client-side form validation rules
 tailwind.config.ts         Brand palette, fonts, shadows, keyframes
 ```
 
@@ -104,49 +103,36 @@ The site ships with **no photos**. Every image spot is a CSS or gradient placeho
 
 ## Form integration
 
-The form posts JSON to `NEXT_PUBLIC_FORM_ENDPOINT`. If you don't set it, it uses `/api/contact`.
+The consultation form uses [Netlify Forms](https://docs.netlify.com/forms/setup/), so there is no backend code.
 
-The payload looks like this:
-```json
-{ "firstName": "", "lastName": "", "email": "", "phone": "", "smsConsent": true, "source": "Website consultation form" }
-```
+- `public/__forms.html` holds a hidden copy of the `contact` form. Netlify reads it at deploy time to
+  learn the form's fields. **If you add or rename a field, update this file too**, or Netlify will drop it.
+- `components/ConsultationForm.tsx` validates the input, then POSTs it URL-encoded to `/__forms.html`.
+  It sends these fields:
 
-### Option A: Formspree (no backend code)
-1. Create a form at [formspree.io](https://formspree.io) and copy its endpoint.
-2. Add it to `.env.local`, or to your host's environment variables:
-   ```
-   NEXT_PUBLIC_FORM_ENDPOINT=https://formspree.io/f/your_form_id
-   ```
-3. Restart or redeploy. Submissions now go straight to Formspree, which emails them to you.
+  | Field          | Value                                             |
+  | -------------- | ------------------------------------------------- |
+  | `form-name`    | `contact`                                         |
+  | `name`         | First and last name combined                      |
+  | `email`        | Email address                                     |
+  | `phone`        | Phone number                                      |
+  | `message`      | Optional project details                          |
+  | `smsConsent`   | `Yes` or `No`                                     |
+  | `smsConsentAt` | ISO timestamp when consent was given, else empty  |
 
-### Option B: Built-in API route (custom backend)
-Leave `NEXT_PUBLIC_FORM_ENDPOINT` empty. Submissions go to `app/api/contact/route.ts`. That route:
-- validates the input again on the server, using the same rules as the client,
-- returns `400` with field errors if the data is invalid,
-- calls `deliverLead()`, which emails the lead with [Resend](https://resend.com).
+**Setup**
+1. Deploy the site to Netlify. Form detection is on by default for new sites; if it isn't, turn it on
+   under **Forms** in the site dashboard.
+2. Under **Forms → Form notifications**, add an email notification so each lead is sent to
+   `info@bmcdigitalservice.com` (or another inbox).
+3. Submissions also appear under **Forms → contact** in the dashboard.
 
-**Setting up Resend email delivery**
-1. Create a Resend account and an API key at https://resend.com/api-keys.
-2. Create `.env.local` (it is git-ignored) with:
-   ```
-   RESEND_API_KEY=re_xxxxxxxx
-   LEAD_TO_EMAIL=info@bmcdigitalservice.com
-   ```
-3. Verify `bmcdigitalservice.com` under **Domains** in Resend (add the DNS records it shows), then add
-   `LEAD_FROM_EMAIL="BMC Digital Website <website@bmcdigitalservice.com>"`.
-   Until the domain is verified, leave `LEAD_FROM_EMAIL` empty: the test sender `onboarding@resend.dev`
-   is used, and it only delivers to the email address of your Resend account.
-4. Restart `npm run dev` (or redeploy, adding the same variables in your host's settings).
-
-Each lead arrives as a formatted email; **Reply** goes straight to the visitor. Without `RESEND_API_KEY`,
-development logs the lead to the terminal instead, and production returns an error so leads are never
-silently lost.
-
-You can do the same with SendGrid or Postmark, a CRM API such as HubSpot or Pipedrive, or a database insert.
+Netlify Forms only works on a Netlify deploy. With `npm run dev` the POST to `/__forms.html` fails and the
+form shows its error state; test submissions on a Netlify deploy preview instead.
 
 ### Spam and compliance notes
-- The form has a hidden **honeypot** field. If a bot fills it in, the submission is silently dropped. For more protection, add Cloudflare Turnstile or hCaptcha.
-- **SMS consent** is an optional checkbox and is never required to submit the form. In the US, TCPA rules say consent cannot be a condition of purchase. Store the consent flag with a timestamp. Have a lawyer review the disclaimer wording for your jurisdiction and for your SMS provider (for example, A2P 10DLC registration).
+- The form has a hidden **honeypot** field. If a bot fills it in, the submission is silently dropped. Netlify also filters spam with Akismet. For more protection, add Cloudflare Turnstile or hCaptcha.
+- **SMS consent** is an optional checkbox and is never required to submit the form. In the US, TCPA rules say consent cannot be a condition of purchase. The form sends the consent flag with a timestamp (`smsConsent`, `smsConsentAt`), so it is kept with each Netlify submission. Have a lawyer review the disclaimer wording for your jurisdiction and for your SMS provider (for example, A2P 10DLC registration).
 
 ---
 
@@ -165,7 +151,6 @@ You can do the same with SendGrid or Postmark, a CRM API such as HubSpot or Pipe
 | Variable                    | Required | Description                                            |
 | --------------------------- | -------- | ------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL`      | Prod     | Public URL, used for canonical and Open Graph tags     |
-| `NEXT_PUBLIC_FORM_ENDPOINT` | No       | Formspree URL. If empty, the form uses `/api/contact` |
 
 ---
 
@@ -174,7 +159,7 @@ You can do the same with SendGrid or Postmark, a CRM API such as HubSpot or Pipe
 - [ ] Replace the brand name and logo (`lib/site.ts`, `components/ui/Logo.tsx`)
 - [ ] Replace placeholder contact details, social links, stats and testimonials with real ones
 - [ ] Add real client logos and a team photo
-- [ ] Connect the form (Formspree, or `deliverLead()`) and test a submission
+- [ ] Add a Netlify form notification email and test a submission on a deploy preview
 - [ ] Add Privacy Policy and Terms pages
 - [ ] Set `NEXT_PUBLIC_SITE_URL`
 - [ ] Run Lighthouse and fix anything below 90

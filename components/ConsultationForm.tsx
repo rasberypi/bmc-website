@@ -19,12 +19,10 @@ import { MESSAGE_MAX, validateConsultation, type ConsultationData, type FieldErr
 import LoopingHeadline, { type HeadlineWord } from "./ui/LoopingHeadline";
 
 /**
- * Where submissions go:
- *  - Set NEXT_PUBLIC_FORM_ENDPOINT to a Formspree URL (https://formspree.io/f/xxxx), or
- *  - leave it unset to use the built-in API route at /api/contact.
- * Both accept JSON and are called the same way.
+ * Submissions go to Netlify Forms. Netlify learns the "contact" form's fields from
+ * public/__forms.html at deploy time; keep that file's field names in sync with the body below.
  */
-const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT || "/api/contact";
+const NETLIFY_FORM_NAME = "contact";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -101,10 +99,20 @@ export default function ConsultationForm() {
 
     setStatus("submitting");
     try {
-      const res = await fetch(FORM_ENDPOINT, {
+      const body = new URLSearchParams({
+        "form-name": NETLIFY_FORM_NAME,
+        name: `${data.firstName} ${data.lastName}`.trim(),
+        email: data.email,
+        phone: data.phone,
+        message: data.message,
+        smsConsent: data.smsConsent ? "Yes" : "No",
+        // Keep a record of when SMS consent was given, for compliance.
+        smsConsentAt: data.smsConsent ? new Date().toISOString() : "",
+      });
+      const res = await fetch("/__forms.html", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...data, source: "Website consultation form" }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
       });
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
       setStatus("success");
@@ -303,6 +311,8 @@ export default function ConsultationForm() {
               ) : (
                 <motion.form
                   key="form"
+                  name="contact"
+                  data-netlify="true"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
